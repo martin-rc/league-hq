@@ -1942,9 +1942,10 @@ let lastW = 0; window.addEventListener('resize', () => { if (Math.abs(innerWidth
       for (const raw of String(md).split(/\r?\n/)) {
         const line = raw.trim(); if (!line) { ent = null; continue; }
         const plain = line.replace(/\*\*/g, '').trim();
-        const m = plain.match(/^(\d+)\.\s+(.*?)\s*\(([^,()]+),\s*([\d-]+)\)\s*(.*)$/)
-          || plain.match(/^(\d+)\.\s+(.+?),\s*([^,]+),\s*([\d-]+),\s*(up \d+|down \d+|steady)\s*$/i);
-        if (m && names.includes(m[3].trim())) {
+        const m1 = plain.match(/^(\d+)\.\s+(.*?)\s*\(([^,()]+),\s*([\d-]+)\)\s*(.*)$/);
+        const m2 = plain.match(/^(\d+)\.\s+(.+?),\s*([^,]+),\s*([\d-]+),\s*(up \d+|down \d+|steady)\s*$/i);
+        const m = (m1 && names.includes(m1[3].trim())) ? m1 : (m2 && names.includes(m2[3].trim())) ? m2 : null;
+        if (m) {
           const mv = m[5].trim(); const mm = mv.match(/^([▲▼])(\d+)/) || mv.match(/^(up|down)\s+(\d+)/i);
           const delta = mm ? ((mm[1] === '▲' || mm[1].toLowerCase() === 'up') ? +mm[2] : -mm[2]) : 0;
           ent = { k: 'ent', rank: m[1], team: m[2], mgr: m[3].trim(), rec: m[4], move: delta, stat: '', lines: [] }; out.push(ent); continue; }
@@ -2274,10 +2275,11 @@ let lastW = 0; window.addEventListener('resize', () => { if (Math.abs(innerWidth
       for (const raw of String(r.text).split(/\r?\n/)) {
         const line = raw.trim(); if (!line) continue;
         const plain = line.replace(/\*\*/g, '').trim();
-        const ent = plain.match(/^(\d+)\.\s+(.*?)\s*\(([^,()]+),\s*([\d-]+)\)\s*(.*)$/)
-          || plain.match(/^(\d+)\.\s+(.+?),\s*([^,]+),\s*([\d-]+),\s*(up \d+|down \d+|steady)\s*$/i);
+        const e1 = plain.match(/^(\d+)\.\s+(.*?)\s*\(([^,()]+),\s*([\d-]+)\)\s*(.*)$/);
+        const e2 = plain.match(/^(\d+)\.\s+(.+?),\s*([^,]+),\s*([\d-]+),\s*(up \d+|down \d+|steady)\s*$/i);
+        const ent = (e1 && names.includes(e1[3].trim())) ? e1 : (e2 && names.includes(e2[3].trim())) ? e2 : null;
         if (first) { out.push(el('div', 'hl', plain)); first = false; }
-        else if (ent && names.includes(ent[3].trim())) {
+        else if (ent) {
           const d = el('div', 'ent'), g = el('div', 'grow');
           g.append(el('div', 'nm', `${ent[1]}. ${ent[2]}`), el('div', 'tm', `${ent[3]} · ${ent[4]}`));
           const mv = ent[5].trim(); const m = mv.match(/^([▲▼])(\d+)/) || mv.match(/^(up|down)\s+(\d+)/i);
